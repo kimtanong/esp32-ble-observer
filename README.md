@@ -6,7 +6,7 @@ A passive Bluetooth Low Energy survey prototype for authorized IoT environments.
 
 ## Hardware
 
-ESP32-S3 development board, Arduino IDE 2.x, Espressif Arduino-ESP32 **3.2.1** legacy BLE API. Later releases may change APIs. Firmware compilation and physical testing are pending. BLE only, not Bluetooth Classic.
+ESP32-S3 development board, Arduino IDE 2.x, Espressif Arduino-ESP32 **3.2.1** legacy BLE API. Later releases may change APIs. Firmware compilation passed in GitHub Actions for the generic ESP32-S3 board with Arduino-ESP32 3.2.1. Physical testing remains pending. See the live checks above. BLE only, not Bluetooth Classic.
 
 Open `BLEObserver/BLEObserver.ino`, select your board and USB CDC setting, compile and upload. Open Serial Monitor at 115200 baud with newline enabled; enter `scan` to take one five-second passive scan. Save a complete JSON output line to a local file if desired.
 
