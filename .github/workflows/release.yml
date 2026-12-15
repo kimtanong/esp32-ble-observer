@@ -1,0 +1,70 @@
+name: Publish preview
+on:
+  push:
+    branches: [main]
+    paths: [VERSION]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: preview-release
+  cancel-in-progress: false
+jobs:
+  verify-build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          g++ -std=c++11 -Wall -Wextra -pedantic tests/test_histogram.cpp -o /tmp/host-test
+          /tmp/host-test
+      - uses: arduino/setup-arduino-cli@v2
+        with:
+          version: '1.0.1'
+      - name: Install ESP32 core
+        run: |
+          arduino-cli core update-index --additional-urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
+          arduino-cli core install esp32:esp32@3.2.1 --additional-urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
+      - name: Compile
+        run: arduino-cli compile --fqbn esp32:esp32:esp32s3 --output-dir build BLEObserver
+      - name: Package compiled binaries
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          cp build/*.bin dist/
+          (cd dist && sha256sum ./*.bin > SHA256SUMS.txt)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: esp32s3-preview
+          path: dist/
+          if-no-files-found: error
+  publish:
+    needs: verify-build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: esp32s3-preview
+          path: dist
+      - name: Publish versioned firmware preview
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="$(cat VERSION)"
+          [[ "$version" =~ ^0\.[0-9]+\.[0-9]+$ ]]
+          if gh release view "v$version" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release already exists; leaving it unchanged."
+            exit 0
+          fi
+          gh release create "v$version" dist/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "v$version — Experimental firmware" --notes-file CHANGELOG.md --prerelease
