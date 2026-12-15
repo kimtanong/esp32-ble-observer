@@ -1,5 +1,7 @@
 # ESP32 BLE Observer
 
+[![Firmware checks](https://github.com/kimtanong/esp32-ble-observer/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/kimtanong/esp32-ble-observer/actions/workflows/tests.yml)
+
 A passive Bluetooth Low Energy survey prototype for authorized IoT environments. Reports an RSSI histogram, median signal bucket and sample counts in successive operator-triggered windows. No device addresses, names, payloads, connections, active scan requests or tracking are emitted by the application.
 
 ## Hardware
@@ -21,7 +23,7 @@ g++ -std=c++11 -Wall -Wextra -pedantic tests/test_histogram.cpp -o /tmp/ble-hist
 /tmp/ble-histogram-test
 ```
 
-Host-side test source is included; execution has not yet been verified.
+Host-side histogram tests passed in GitHub Actions. See the live CI status for subsequent checks.
 
 API reference: https://github.com/espressif/arduino-esp32/blob/3.2.1/libraries/BLE/src/BLEScan.h
 
