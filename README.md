@@ -4,6 +4,10 @@
 
 A passive Bluetooth Low Energy survey prototype for authorized IoT environments. Reports an RSSI histogram, median signal bucket and sample counts in successive operator-triggered windows. No device addresses, names, payloads, connections, active scan requests or tracking are emitted by the application.
 
+## Firmware downloads
+
+[Versioned build assets and checksums](https://github.com/kimtanong/esp32-ble-observer/releases) are available for the documented ESP32-S3 build configuration. They are CI-compiled previews, not hardware-certified images. Verify the SHA-256 checksum and confirm your board, flash layout and upload settings before use. Prefer compiling the sketch for your exact board if compatibility is uncertain. Physical radio validation is still pending.
+
 ## Hardware
 
 ESP32-S3 development board, Arduino IDE 2.x, Espressif Arduino-ESP32 **3.2.1** legacy BLE API. Later releases may change APIs. Firmware compilation passed in GitHub Actions for the generic ESP32-S3 board with Arduino-ESP32 3.2.1. Physical testing remains pending. See the live checks above. BLE only, not Bluetooth Classic.
